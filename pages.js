@@ -120,6 +120,7 @@ export function homePage() {
   const lives = sortByDate(state.videos.filter((v) => v.kind === "live"));
   const counts = countTopics();
   const html = `
+    ${state.source && state.source.files && state.source.files.length ? `<a class="code-strip" data-source-only href="${href("/code")}">${icon("code")}<span>Is website ka <b>poora code</b> — har file ek tap mein Copy karein</span><b class="code-strip-cta">Source Code →</b></a>` : ""}
     ${heroCarousel()}
 
     <div class="container mt-8">${channelHeader("/")}</div>

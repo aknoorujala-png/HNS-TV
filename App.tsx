@@ -3,10 +3,15 @@ import shell from "../hnstv-python/templates/index.html?raw";
 import data from "../hnstv-python/data/channel.json";
 import hero from "../hnstv-python/static/images/hero.jpg";
 import logoSvg from "../hnstv-python/static/images/logo.svg";
-import icon192 from "../hnstv-python/static/icons/icon-192.png";
-import icon512 from "../hnstv-python/static/icons/icon-512.png";
-import appleIcon from "../hnstv-python/static/icons/apple-touch-icon.png";
 import { boot } from "../hnstv-python/static/js/app.js";
+import appSource from "./App.tsx?raw"; // Vite glob apni file ko chhod deta hai — is liye alag se
+
+// App icons (PNG) — file na mile tab bhi build chalti rahe (sirf install icon nahi dikhega)
+const iconFiles = import.meta.glob("../hnstv-python/static/icons/*.png", {
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+const iconUrl = (name: string) => iconFiles[`../hnstv-python/static/icons/${name}`] ?? "";
 
 /**
  * PREVIEW HARNESS
@@ -28,6 +33,48 @@ const apkFiles = import.meta.glob("../hnstv-python/static/app/*.apk", {
 }) as Record<string, string>;
 const apk = SHELL === "web" ? (Object.values(apkFiles)[0] ?? "") : "";
 
+// 💻 Source Code page (#/code) — build ke waqt har file ka text saath aata hai,
+// is liye page hamesha asli, taaza code dikhata hai. Android app mein yeh shamil nahi.
+const sourceText: Record<string, string> =
+  SHELL === "web"
+    ? (import.meta.glob(
+        [
+          "../hnstv-python/**/*.{py,html,css,js,java,xml,sh,bat,txt,md,svg}",
+          "../hnstv-python/Procfile",
+          "../hnstv-python/.gitignore",
+          "!../hnstv-python/android-app/assets/**",
+          "!../hnstv-python/tests/**",
+          "../index.html",
+          "../package.json",
+          "../vite.config.ts",
+          "../tsconfig.json",
+          "../public/manifest.webmanifest",
+          "./*.{ts,tsx}",
+        ],
+        { query: "?raw", import: "default", eager: true },
+      ) as Record<string, string>)
+    : {};
+
+const sourceImages: Record<string, string> =
+  SHELL === "web"
+    ? (import.meta.glob(["../hnstv-python/static/**/*.{png,jpg}", "../hnstv-python/android-app/res/**/*.png"], {
+        import: "default",
+        eager: true,
+      }) as Record<string, string>)
+    : {};
+
+const toPath = (key: string) =>
+  key.startsWith("../") ? key.slice(3) : key.startsWith("./") ? `src/${key.slice(2)}` : key;
+
+function sourceFiles() {
+  if (SHELL !== "web") return undefined;
+  const files = Object.entries(sourceText).map(([key, content]) => ({ path: toPath(key), content }));
+  files.push({ path: "src/App.tsx", content: appSource });
+  files.push({ path: "hnstv-python/data/channel.json", content: JSON.stringify(data, null, 1) });
+  const binaries = Object.entries({ ...sourceImages, ...apkFiles }).map(([key, url]) => ({ path: toPath(key), url }));
+  return { files, binaries };
+}
+
 const logo = data.channel.avatar || logoSvg;
 
 const body = (shell.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? "")
@@ -45,7 +92,8 @@ export default function App() {
       shell: SHELL,
       apk,
       data,
-      icons: { icon192, icon512, apple: appleIcon },
+      source: sourceFiles(),
+      icons: { icon192: iconUrl("icon-192.png"), icon512: iconUrl("icon-512.png"), apple: iconUrl("apple-touch-icon.png") },
       images: { logo, banner: data.channel.banner || hero, hero },
     });
   }, []);

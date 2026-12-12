@@ -6,7 +6,7 @@ import { icon } from "./icons.js";
 import {
   SITE, state, links, esc, href, titleOf, formatViews, timeAgo, isRecent, thumb, shortThumb, ytUrl, embedUrl,
   hasUrdu, watched, saved, autoplay, seriesStats, seriesBlurb, formatTotal, toast, copyText, loadQuestions, sendQuestion,
-  openExternal,
+  openExternal, navigate,
 } from "./core.js";
 
 /* --- Image (YouTube thumbnail na mile to doosri try karta hai) --- */
@@ -375,6 +375,11 @@ const sh = { ids: [], index: 0, open: false };
 
 export function openShorts(ids, index = 0) {
   if (!ids.length) return;
+  if (!state.user) {
+    // Home previews stay public; playing a short requires an account.
+    navigate(`/login?next=${encodeURIComponent(`/shorts?v=${ids[index] || ids[0]}`)}`);
+    return;
+  }
   sh.ids = ids;
   sh.index = Math.min(Math.max(index, 0), ids.length - 1);
   sh.open = true;

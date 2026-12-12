@@ -6,13 +6,17 @@
    ============================================================================= */
 import { hydrateIcons, icon } from "./icons.js";
 import {
-  state, initData, configureRouter, usingHash, currentRoute, navigate, href, esc, thumb, titleOf, debounce,
+  state, initData, configureRouter, usingHash, currentRoute, navigate, replaceRoute, href, esc, thumb, titleOf, debounce,
   searchAll, saved, autoplay, watched, onStoreChange, toast, copyText, refreshLatest, pwa, device, setupPWA,
 } from "./core.js";
 import { saveButton, openShorts, closeShorts, setupShortsModal, installBannerHTML } from "./components.js";
 import * as pages from "./pages.js";
+import { codePage } from "./code.js";
+import { auth, AUTH_PATHS, protectedRoute, routeTarget, safeNext } from "./auth.js";
+import { authPage, renderAccount } from "./auth-ui.js";
 
 let booted = false;
+let loggingOut = false;
 let cleanup = null;
 
 /* ---------------- Router: URL → page ---------------- */
@@ -23,7 +27,8 @@ function pageFor(route) {
     case "": return pages.homePage();
     case "videos": return pages.videosPage(q);
     case "shorts": return pages.shortsPage(q);
-    case "series": return param ? pages.seriesPage(param, q) : pages.seriesListPage();
+    case "series":
+    case "playlists": return param ? pages.seriesPage(param, q) : pages.seriesListPage();
     case "watch": return param ? pages.watchPage(param) : pages.notFoundPage();
     case "live": return pages.livePage();
     case "about": return pages.aboutPage();
@@ -31,6 +36,12 @@ function pageFor(route) {
     case "my-list": return pages.myListPage();
     case "app": return pages.appPage();
     case "posts": return pages.postsPage();
+    case "code": return codePage();
+    case "login": return authPage("login", q);
+    case "signup":
+    case "register": return authPage("signup", q);
+    case "forgot-password": return authPage("forgot-password", q);
+    case "reset-password": return authPage("reset-password", q);
     default: return pages.notFoundPage();
   }
 }
@@ -42,10 +53,22 @@ function render({ keepScroll = false } = {}) {
   }
   closeShorts();
   closeMenus();
-  const route = currentRoute();
+  let route = currentRoute();
+  if (protectedRoute(route) && !auth.user && auth.ready) {
+    replaceRoute(`/login?next=${encodeURIComponent(routeTarget(route))}`);
+    route = currentRoute();
+  }
+  if (auth.user && ["login", "signup", "register"].includes(route.segments[0])) {
+    replaceRoute(safeNext(route.query.get("next")));
+    route = currentRoute();
+  }
   let page;
   try {
-    page = pageFor(route);
+    if (protectedRoute(route) && !auth.ready) {
+      page = { title: "HNS TV", html: '<div class="loading"><div class="spinner"></div><p>Restoring your session…</p></div>' };
+    } else {
+      page = pageFor(route);
+    }
   } catch (err) {
     console.error(err);
     page = pages.notFoundPage();
@@ -233,6 +256,16 @@ function setupGlobalEvents() {
     } else if (action === "post-more") {
       const text = el.previousElementSibling;
       if (text) el.textContent = text.classList.toggle("clamp-8") ? "Mazeed parhein" : "Kam dikhayein";
+    } else if (action === "account-menu") {
+      const menu = document.getElementById("account-menu");
+      if (menu) { menu.hidden = !menu.hidden; el.setAttribute("aria-expanded", String(!menu.hidden)); }
+    } else if (action === "logout") {
+      loggingOut = true;
+      auth.logout().then(() => {
+        toast("You have been logged out.");
+        navigate("/");
+        loggingOut = false;
+      }).catch((err) => { loggingOut = false; toast(err.message || "Could not log out. Please try again."); });
     } else if (el.tagName === "A") {
       handleLink(e, el);
     }
@@ -285,7 +318,7 @@ function updateInstallBanner() {
   if (!el) return;
   const page = currentRoute().segments[0] || "";
   const show =
-    bannerReady && state.shell === "web" && !pwa.installed() && page !== "app" && !bannerDismissed() &&
+    bannerReady && state.shell === "web" && !pwa.installed() && page !== "app" && !AUTH_PATHS.has(page) && !bannerDismissed() &&
     (pwa.canPrompt() || device.mobile);
   el.hidden = !show;
   document.body.classList.toggle("has-install-banner", show);
@@ -359,6 +392,7 @@ export function boot(cfg = window.HNSTV) {
   initData(cfg);
   document.body.classList.toggle("shell-android", state.shell === "android");
   document.body.classList.toggle("is-app", pwa.installed());
+  document.body.classList.toggle("has-source", !!(state.source && state.source.files && state.source.files.length));
   configureRouter(state.mode === "server" ? "history" : "hash", () => render());
   if (usingHash()) {
     // preview / bina server ke: /videos → #/videos
@@ -376,13 +410,28 @@ export function boot(cfg = window.HNSTV) {
   setupImageFallback();
   setupPWA();
   setupInstallBanner();
+  renderAccount();
+  auth.onChange(() => {
+    renderAccount();
+    if (auth.ready && protectedRoute(currentRoute()) && !loggingOut) render({ keepScroll: true });
+  });
+  auth.init(cfg).then(() => {
+    renderAccount();
+    if (auth.ready && protectedRoute(currentRoute())) render({ keepScroll: true });
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".account-area")) return;
+    const menu = document.getElementById("account-menu");
+    if (menu) menu.hidden = true;
+    document.querySelector('[data-action="account-menu"]')?.setAttribute("aria-expanded", "false");
+  });
   onStoreChange((type) => {
     if (type === "saved") updateSavedBadge();
   });
   window.addEventListener(usingHash() ? "hashchange" : "popstate", () => render());
   render();
 
-  // Nayi videos check karo (Python server: /api/latest)
+  // Nayi videos check karo (public homepage previews + authenticated library)
   refreshLatest().then(({ added }) => {
     if (!added.length) return;
     toast(`🎉 ${added.length} nayi video${added.length > 1 ? "s" : ""} HNS TV par aayi hai!`);

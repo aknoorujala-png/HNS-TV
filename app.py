@@ -40,6 +40,7 @@ from flask import (Flask, flash, g, jsonify, redirect, render_template, request,
                    session, url_for)
 
 import youtube_data as yt
+from auth import csrf_token as account_csrf, current_user, init_auth
 
 # ---------------------------------------------------------------------------
 # SETTINGS — zaroorat ho to yahan badlein
@@ -85,6 +86,10 @@ def _secret_key() -> str:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         key = secrets.token_hex(32)
         key_file.write_text(key)
+        try:
+            os.chmod(key_file, 0o600)
+        except OSError:
+            pass
         return key
 
 
@@ -241,6 +246,7 @@ def question_dict(row) -> dict:
 
 
 init_db()
+init_auth(app, DATA_DIR / "auth.db")
 
 
 # ===========================================================================
@@ -265,6 +271,9 @@ def render_page(title: str | None = None, description: str | None = None, image:
         "shell": "web",
         "apk": url_for("download_android") if APK_FILE.exists() else "",
         "data": data,
+        "user": current_user(),
+        "csrf": account_csrf(),
+        "mail_configured": bool(app.config.get("SMTP_HOST")),
         "images": {"logo": logo_url, "banner": channel.get("banner") or url_for("static", filename="images/hero.jpg"),
                    "hero": url_for("static", filename="images/hero.jpg")},
     }
@@ -274,6 +283,27 @@ def render_page(title: str | None = None, description: str | None = None, image:
 @app.route("/")
 def home():
     return render_page()
+
+
+@app.route("/login")
+def login_page():
+    return render_page("Log in ┃ HNS TV")
+
+
+@app.route("/signup")
+@app.route("/register")
+def signup_page():
+    return render_page("Create Account ┃ HNS TV")
+
+
+@app.route("/forgot-password")
+def forgot_page():
+    return render_page("Forgot Password ┃ HNS TV")
+
+
+@app.route("/reset-password")
+def reset_page():
+    return render_page("Reset Password ┃ HNS TV")
 
 
 @app.route("/videos")
@@ -291,11 +321,13 @@ def shorts_page():
 
 
 @app.route("/series")
+@app.route("/playlists")
 def series_list_page():
     return render_page(PAGE_TITLES["series"])
 
 
 @app.route("/series/<slug>")
+@app.route("/playlists/<slug>")
 def series_page(slug):
     series = store.series(slug)
     if not series or not series["video_ids"]:

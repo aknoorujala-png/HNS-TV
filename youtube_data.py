@@ -67,6 +67,8 @@ SERIES_META = {
     "PLaxrr4sbQqxmTglWr7vUIp5IajfyVYr6B": ("amal-e-hubb", "Amal-e-Hubb Complete Course", "عملِ حب", "💞"),
     "PLaxrr4sbQqxmjexMpSnxBobuWrJloLDyz": ("mazmoon-naveesi", "Mazmoon Naveesi (Urdu)", "مضمون نویسی", "✍️"),
     "PLaxrr4sbQqxmmHPM1RazsYKIyzOWtmKFW": ("mah-e-shaban", "Mah-e-Shaban", "ماہِ شعبان", "✨"),
+    "PLMh3J3QAaLY0": ("amliyat-series", "Amliyat Series — Ilm-e-Amliyat & Abjad", "علمِ عملیات", "🔢"),
+    "PLC-e1qNkhwrk": ("alif-harfi-alif-noori", "Alif Harfi, Alif Noori — Tehqeeqi Jaiza", "الف حرفی، الف نوری", "✒️"),
     "PLCrnbPMdNzZ4": ("all-videos", "HNS TV — All Videos", "تمام ویڈیوز", "📺"),
 }
 

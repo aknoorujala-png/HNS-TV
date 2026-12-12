@@ -6,6 +6,12 @@ muft.pk jaisa design, channel ki **saari videos, shorts, live streams, playlists
 
 ---
 
+## 🔐 Accounts / Login / Password Reset
+
+See **[AUTH_SETUP.md](AUTH_SETUP.md)** for secure SQLite authentication, protected sections, SMTP email setup and tests.
+
+---
+
 ## 📱 Mobile mein kaise daalein — موبائل میں ایپ
 
 Teen tareeqe hain — jo aasaan lage:
@@ -70,6 +76,8 @@ hnstv-python/
 │   │   ├── pages.js     ← saare pages: Home, Videos, Shorts, Series, Watch, Live, Posts, App, About…
 │   │   ├── components.js← cards, YouTube player, shorts player, channel header, posts, sawal box
 │   │   ├── core.js      ← data, search, Meri List, history, mobile app (install) ka code
+│   │   ├── code.js      ← 💻 "Source Code" page: har file Copy / Download / poora ZIP
+│   │   ├── zip.js       ← ZIP file banane ka code (koi library nahi)
 │   │   ├── icons.js     ← icons (SVG)
 │   │   └── sw.js        ← Service Worker: install + internet kam ho tab bhi app khule
 │   ├── icons/           ← 📱 app icons (Android, iPhone, install)
@@ -112,6 +120,20 @@ Agar kisi video ki embedding channel ne band ki ho to website/app mein **"YouTub
 
 ---
 
+## 💻 Source Code page — copy-paste
+
+Preview website par **💻 Source Code** page hai (home page ki upar wali patti, menu ☰ ya footer se — ya link ke aakhir mein `#/code`):
+- Har file ke saath **Copy**, **Code dekhein** aur **Download** button — file ka naam aur folder bhi likha hai
+- **📁 Folder ka naqsha** — naam par tap karein, us file par pahunch jayenge
+- **Poora Project ZIP** — saari files + tasveerein + icons + APK ek saath (extract karke `run.bat` chalayein)
+- **Sab code ek saath Copy** / **ALL-CODE.txt** — saari files ek hi text mein
+- Page hamesha **asli, taaza code** dikhata hai (build ke waqt files khud saath aati hain)
+
+> 🔒 Python server (`python app.py`) par yeh page code **nahi** dikhata — wahan `app.py` mein aap ka admin password ho sakta hai.
+> Notepad mein file save karte waqt **"Save as type: All Files"** aur **Encoding: UTF-8** chunein.
+
+---
+
 ## 🔐 Admin Panel — `/admin`
 
 - **http://127.0.0.1:5000/admin** · Default password: **`hnstv123`**
@@ -141,7 +163,9 @@ export ANDROID_HOME=~/Android/Sdk
 bash hnstv-python/android-app/build_apk.sh      # → static/app/HNS-TV.apk
 ```
 - App ka naam / version: `android-app/AndroidManifest.xml` (`android:label`, `versionCode` — har update par +1).
-- ⚠️ `android-app/hnstv.keystore` **sambhaal kar rakhein** — isi key se banai gayi nayi APK purani app ko update karti hai.
+- ⚠️ `android-app/hnstv.keystore` aur uski text copy `android-app/hnstv.keystore.b64` **sambhaal kar rakhein** — isi key se
+  banai gayi nayi APK purani app ko update karti hai. Binary key gum ho jaye to `build_apk.sh` `.b64` copy se use wapas bana leta hai.
+  Dono files GitHub par upload na karein (`.gitignore` mein hain).
 - **Play Store** par daalna ho to website host karne ke baad <https://www.pwabuilder.com> par website ka link daal kar
   Play Store wala package banayein (wahan Google ki shartein aur developer account zaroori hai).
 

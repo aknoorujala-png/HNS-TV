@@ -832,3 +832,68 @@ a.tag:hover { background: rgba(229, 38, 47, .1); color: var(--red); }
 .feature .ico { width: 30px; height: 30px; margin-bottom: 6px; }
 .feature b { font-size: 15px; color: var(--navy-900); }
 .feature span { font-size: 12px; color: var(--slate-500); }
+
+/* 14) 💻 SOURCE CODE PAGE (copy-paste) ------------------------------------------- */
+:root { --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+body:not(.has-source) [data-source-only] { display: none !important; }
+
+/* Home page ke upar patti */
+.code-strip { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--gradient); color: #fff; font-size: 14px; line-height: 1.4; }
+.code-strip > .ico { width: 20px; height: 20px; flex-shrink: 0; }
+.code-strip > span { flex: 1; min-width: 0; }
+.code-strip-cta { flex-shrink: 0; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .2); font-size: 13px; white-space: nowrap; }
+.code-strip:hover .code-strip-cta { background: #fff; color: var(--red); }
+@media (min-width: 1024px) { .code-strip { justify-content: center; } .code-strip > span { flex: 0 1 auto; } }
+
+.code-actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
+.code-actions .btn { flex: 1 1 220px; }
+@media (min-width: 640px) { .code-actions .btn { flex: 0 0 auto; } }
+.code-layout { display: grid; gap: 24px; align-items: start; }
+.code-side, .code-main { min-width: 0; display: grid; gap: 16px; align-content: start; }
+@media (min-width: 1024px) {
+  .code-layout { grid-template-columns: minmax(0, 1fr) 340px; }
+  .code-side { order: 2; position: sticky; top: 128px; max-height: calc(100vh - 148px); overflow-y: auto; }
+}
+.code-box { padding: 20px; }
+.code-box h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; color: var(--navy-900); }
+.code-box .steps { margin-top: 12px; }
+.code-tip { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fff7ed; color: #9a3412; font-size: 13px; line-height: 1.6; }
+.code-tree summary { cursor: pointer; list-style: none; }
+.code-tree summary::-webkit-details-marker { display: none; }
+.tree { margin-top: 12px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.8; color: var(--navy-900); }
+.tree-row { white-space: nowrap; }
+.tree-pre { white-space: pre; color: var(--slate-400); }
+.tree-dir { font-weight: 700; }
+.tree button { font-family: inherit; font-size: inherit; color: var(--blue); }
+.tree button:hover { text-decoration: underline; }
+
+.code-group { display: grid; gap: 12px; }
+.code-group + .code-group { margin-top: 20px; }
+.code-group-head h2 { font-size: 20px; font-weight: 800; color: var(--navy-900); }
+.code-group-head p { margin-top: 2px; font-size: 13px; color: var(--slate-500); }
+.code-file, .bin-row { scroll-margin-top: 140px; transition: box-shadow .3s; }
+.code-file { padding: 14px; }
+.code-file.flash, .bin-row.flash { box-shadow: 0 0 0 3px var(--orange), var(--shadow-lg); }
+.cf-head { display: flex; align-items: flex-start; gap: 12px; }
+.cf-lang { display: grid; place-items: center; flex-shrink: 0; min-width: 48px; height: 48px; padding: 0 6px; border-radius: 12px; background: var(--slate-500); color: #fff; font-family: var(--mono); font-size: 12px; font-weight: 800; }
+.lang-py { background: #3572a5; }
+.lang-html { background: #e34c26; }
+.lang-css { background: #563d7c; }
+.lang-js { background: #e8c700; color: #1e293b; }
+.lang-java { background: #b07219; }
+.lang-xml, .lang-svg { background: #0c7d6a; }
+.lang-sh, .lang-bat { background: #334155; }
+.lang-json { background: #292f3e; }
+.lang-ts { background: #3178c6; }
+.cf-info { min-width: 0; flex: 1; }
+.cf-path { overflow-wrap: anywhere; font-family: var(--mono); font-size: 13px; color: var(--slate-500); }
+.cf-path b { font-size: 15px; color: var(--navy-900); }
+.cf-meta { margin-top: 2px; font-size: 12px; color: var(--slate-500); }
+.cf-note { margin-top: 2px; font-size: 13px; color: var(--slate-600); }
+.cf-actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.cf-actions .btn { flex: 1 1 auto; }
+.code-view { margin: 12px 0 0; max-height: 70vh; overflow: auto; padding: 14px 16px; border-radius: 12px; background: #0b1220; color: #e2e8f0; font-family: var(--mono); font-size: 12.5px; line-height: 1.65; white-space: pre; tab-size: 4; -webkit-user-select: text; user-select: text; }
+.bin-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; }
+.bin-thumb { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 12px; object-fit: cover; background: var(--slate-100); color: var(--red); }
+.bin-thumb .ico { width: 24px; height: 24px; }
+.bin-row .btn { margin-left: auto; }

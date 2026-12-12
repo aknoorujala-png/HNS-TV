@@ -52,10 +52,15 @@ echo "[5/6] Align…"
 "$BT/zipalign" -p -f 4 "$OUT/base.apk" "$OUT/aligned.apk"
 
 echo "[6/6] Sign…"
+# Key ki text copy (hnstv.keystore.b64): binary key gum ho jaye to isi se wapas ban jati hai
+if [ ! -f hnstv.keystore ] && [ -f hnstv.keystore.b64 ]; then
+  python3 -c "import base64; open('hnstv.keystore','wb').write(base64.b64decode(open('hnstv.keystore.b64').read()))"
+fi
 if [ ! -f hnstv.keystore ]; then
   keytool -genkeypair -keystore hnstv.keystore -alias hnstv -keyalg RSA -keysize 2048 -validity 10000 \
     -storepass hnstv123 -keypass hnstv123 -dname "CN=HNS TV, O=HNS TV, C=PK" >/dev/null 2>&1
 fi
+[ -f hnstv.keystore.b64 ] || python3 -c "import base64; open('hnstv.keystore.b64','w').write(base64.encodebytes(open('hnstv.keystore','rb').read()).decode())"
 "$BT/apksigner" sign --v4-signing-enabled false --ks hnstv.keystore --ks-key-alias hnstv --ks-pass pass:hnstv123 --key-pass pass:hnstv123 \
   --out HNS-TV.apk "$OUT/aligned.apk"
 "$BT/apksigner" verify HNS-TV.apk

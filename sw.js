@@ -3,16 +3,20 @@
    • Install ke baad website ka dhancha (HTML / CSS / JS) mobile mein save rehta hai
    • Internet na ho tab bhi app khul jati hai (videos ke liye internet zaroori hai)
    • YouTube videos, thumbnails aur fonts hamesha seedha internet se aate hain
-   Naya version deploy karein to CACHE ka number badal dein (v3 → v4).
+   Naya version deploy karein to CACHE ka number badal dein (v4 → v5).
    ============================================================================= */
-const CACHE = "hnstv-v3";
+const CACHE = "hnstv-v6";
 const CORE = [
-  "./",
   "static/css/style.css",
+  "static/css/auth.css",
+  "static/js/auth.js",
+  "static/js/auth-ui.js",
   "static/js/app.js",
   "static/js/core.js",
   "static/js/components.js",
   "static/js/pages.js",
+  "static/js/code.js",
+  "static/js/zip.js",
   "static/js/icons.js",
   "static/images/hero.jpg",
   "static/icons/icon-192.png",
@@ -23,12 +27,18 @@ const SCOPE = new URL(self.registration.scope);
 const HOME = SCOPE.href;
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => Promise.all(CORE.map((url) => cache.add(new Request(url, { cache: "reload" })).catch(() => null))))
-      .then(() => self.skipWaiting()),
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    const home = await fetch(new Request("./", { cache: "reload" })).catch(() => null);
+    const html = home ? await home.clone().text() : "";
+    const python = /<link[^>]+href=["']\/static\/css\/style\.css/.test(html);
+    const urls = python ? ["./", ...CORE] : ["./", "icons/icon-192.png", "icons/icon-512.png"];
+    await Promise.all(urls.map(async (url) => {
+      const res = url === "./" ? home : await fetch(new Request(url, { cache: "reload" })).catch(() => null);
+      if (res && res.ok && !/no-store|private/i.test(res.headers.get("Cache-Control") || "")) await cache.put(url, res);
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (event) => {
@@ -41,7 +51,7 @@ self.addEventListener("activate", (event) => {
 });
 
 const save = (key, res) => {
-  if (res && res.ok) {
+  if (res && res.ok && !/no-store|private/i.test(res.headers.get("Cache-Control") || "")) {
     const copy = res.clone();
     caches.open(CACHE).then((cache) => cache.put(key, copy));
   }
@@ -54,7 +64,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== SCOPE.origin) return; // YouTube, Google fonts, thumbnails → seedha internet
   const path = `/${url.pathname.slice(SCOPE.pathname.length)}`;
-  if (/^\/(api|admin|download)(\/|$)/.test(path)) return; // hamesha taaza data
+  if (/^\/(api|admin|download|login|signup|register|forgot-password|reset-password|logout)(\/|$)/.test(path)) return; // auth aur private data kabhi cache nahi
 
   // Pages: pehle internet, na mile to save kiya hua Home page (JavaScript sahi page bana deta hai)
   if (req.mode === "navigate") {

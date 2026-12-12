@@ -40,6 +40,9 @@ export const state = {
   mode: "static", // "server" = Python (Flask) par, "static" = bina server ke (preview / Android app)
   shell: "web", // "web" = browser / install ki hui app, "android" = HNS TV Android app (APK) ke andar
   apk: "", // Android app (APK) download ka link
+  source: null, // 💻 Source Code page ki files (sirf preview website par)
+  user: null, // public account fields only (id, name, email — never passwords)
+  mailConfigured: false,
   icons: {},
   channel: {},
   videos: [],
@@ -56,6 +59,7 @@ export function initData(cfg) {
   state.mode = cfg.mode === "server" ? "server" : "static";
   state.shell = cfg.shell === "android" ? "android" : "web";
   state.apk = cfg.apk || "";
+  state.source = cfg.source || null;
   state.icons = cfg.icons || {};
   state.posts = d.posts || [];
   state.channel = d.channel || {};
@@ -322,6 +326,12 @@ export function navigate(path) {
     history.pushState({}, "", path);
     onNavigate();
   }
+}
+
+/** Redirect without adding a back-button loop (login → protected route). */
+export function replaceRoute(path) {
+  if (HASH) history.replaceState(null, "", `${location.pathname}${location.search}#${path}`);
+  else history.replaceState(null, "", path);
 }
 
 export const siteUrl = (path) =>

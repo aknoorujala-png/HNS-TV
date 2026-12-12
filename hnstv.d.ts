@@ -5,6 +5,10 @@ declare module "*/static/js/app.js" {
     shell?: "web" | "android";
     apk?: string;
     data?: unknown;
+    source?: {
+      files: { path: string; content: string }[];
+      binaries: { path: string; url: string }[];
+    };
     icons?: Record<string, string>;
     images?: Record<string, string>;
   }): void;
